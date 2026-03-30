@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Daal Roti — Ghar Ka Khana</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Baloo+2:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0b07;
+      --bg2: #16110a;
+      --bg3: #1e1610;
+      --gold: #e8a83e;
+      --gold2: #f7c96e;
+      --rust: #c0431a;
+      --cream: #f5e6c8;
+      --muted: #a08c6e;
+      --white: #fff8ef;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'Baloo 2', cursive;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE TEXTURE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 999; opacity: 0.4;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      padding: 1.2rem 3rem;
+      display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(to bottom, rgba(14,11,7,0.95), transparent);
+      backdrop-filter: blur(2px);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; font-weight: 900;
+      color: var(--gold);
+      letter-spacing: 0.02em;
+    }
+    .nav-logo span { color: var(--rust); font-style: italic; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      font-size: 0.95rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      text-align: center;
+      position: relative;
+      padding: 6rem 2rem 4rem;
+      overflow: hidden;
+    }
+
+    /* radial glow */
+    #hero::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(232,168,62,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.85rem; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--rust); font-weight: 600;
+      margin-bottom: 1rem;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(4rem, 12vw, 9rem);
+      font-weight: 900; line-height: 0.9;
+      color: var(--white);
+      animation: fadeUp 0.9s 0.15s ease both;
+    }
+    .hero-title em {
+      color: var(--gold);
+      font-style: italic;
+      display: block;
+    }
+
+    .hero-sub {
+      margin-top: 1.5rem;
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color: var(--muted); max-width: 500px;
+      line-height: 1.6;
+      animation: fadeUp 1s 0.3s ease both;
+    }
+
+    .hero-cta {
+      margin-top: 2.5rem;
+      display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+      animation: fadeUp 1s 0.45s ease both;
+    }
+    .btn {
+      padding: 0.85rem 2.2rem;
+      border-radius: 999px;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800; font-size: 1rem;
+      cursor: pointer; text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: inline-block;
+    }
+    .btn:hover { transform: translateY(-3px) scale(1.03); }
+    .btn-primary {
+      background: var(--gold);
+      color: #0e0b07;
+      box-shadow: 0 0 30px rgba(232,168,62,0.4);
+    }
+    .btn-primary:hover { box-shadow: 0 0 50px rgba(232,168,62,0.6); }
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--muted);
+      color: var(--cream);
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* floating food emojis */
+    .float-emoji {
+      position: absolute; font-size: 2.5rem;
+      animation: floatAnim 6s ease-in-out infinite;
+      user-select: none; pointer-events: none; opacity: 0.35;
+    }
+    .fe1 { top: 15%; left: 8%; animation-delay: 0s; }
+    .fe2 { top: 25%; right: 10%; animation-delay: 1.5s; }
+    .fe3 { bottom: 20%; left: 12%; animation-delay: 3s; }
+    .fe4 { bottom: 30%; right: 8%; animation-delay: 2s; }
+    .fe5 { top: 60%; left: 5%; animation-delay: 4s; font-size: 2rem; }
+
+    @keyframes floatAnim {
+      0%, 100% { transform: translateY(0) rotate(-5deg); }
+      50% { transform: translateY(-18px) rotate(5deg); }
+    }
+
+    /* ── SECTION BASE ── */
+    section { padding: 6rem 2rem; }
+    .section-label {
+      font-size: 0.8rem; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--rust); font-weight: 700; margin-bottom: 0.8rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 900; line-height: 1.15;
+      color: var(--white);
+    }
+    .section-title em { color: var(--gold); font-style: italic; }
+
+    /* ── ABOUT ── */
+    #about {
+      background: var(--bg2);
+      position: relative; overflow: hidden;
+    }
+    #about::before {
+      content: '';
+      position: absolute; top: -100px; right: -100px;
+      width: 400px; height: 400px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(192,67,26,0.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .about-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5rem;
+      align-items: center;
+    }
+    .about-text p {
+      color: var(--muted); font-size: 1.1rem; line-height: 1.9;
+      margin-top: 1.5rem;
+    }
+    .about-text p strong { color: var(--gold); }
+    .about-stats {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+    }
+    .stat-card {
+      background: var(--bg3);
+      border: 1px solid rgba(232,168,62,0.15);
+      border-radius: 16px; padding: 1.8rem;
+      text-align: center;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .stat-card:hover { border-color: var(--gold); transform: translateY(-4px); }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.8rem; font-weight: 900;
+      color: var(--gold);
+    }
+    .stat-label { color: var(--muted); font-size: 0.9rem; margin-top: 0.3rem; }
+
+    /* ── MENU ── */
+    #menu {
+      background: var(--bg);
+      max-width: 1200px; margin: 0 auto;
+    }
+    .menu-header { text-align: center; margin-bottom: 3.5rem; }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.8rem;
+    }
+    .menu-card {
+      background: var(--bg3);
+      border: 1px solid rgba(232,168,62,0.1);
+      border-radius: 20px; padding: 2rem;
+      position: relative; overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+    .menu-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--rust), var(--gold));
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .menu-card:hover::before { transform: scaleX(1); }
+    .menu-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(232,168,62,0.3);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .card-emoji { font-size: 3rem; margin-bottom: 1rem; display: block; }
+    .card-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem; font-weight: 700;
+      color: var(--white); margin-bottom: 0.5rem;
+    }
+    .card-desc { color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
+    .card-tag {
+      display: inline-block; margin-top: 1rem;
+      padding: 0.3rem 0.9rem; border-radius: 999px;
+      background: rgba(232,168,62,0.12);
+      color: var(--gold); font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── CONTACT ── */
+    #contact {
+      background: var(--bg2);
+      text-align: center;
+    }
+    .contact-inner { max-width: 700px; margin: 0 auto; }
+    .contact-inner p {
+      color: var(--muted); font-size: 1.1rem; margin: 1.2rem 0 2.5rem;
+      line-height: 1.8;
+    }
+    .contact-cards {
+      display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap;
+      margin-top: 2rem;
+    }
+    .contact-card {
+      background: var(--bg3);
+      border: 1px solid rgba(232,168,62,0.12);
+      border-radius: 16px; padding: 1.5rem 2.5rem;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .contact-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+    .contact-card .icon { font-size: 1.8rem; margin-bottom: 0.5rem; }
+    .contact-card .label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; }
+    .contact-card .value { color: var(--cream); font-weight: 700; font-size: 1rem; margin-top: 0.2rem; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid rgba(232,168,62,0.1);
+      text-align: center; padding: 2rem;
+      color: var(--muted); font-size: 0.9rem;
+    }
+    footer span { color: var(--gold); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .about-inner { grid-template-columns: 1fr; gap: 3rem; }
+      .about-stats { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 500;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1.5rem;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal-box {
+      background: var(--bg3);
+      border: 1px solid rgba(232,168,62,0.3);
+      border-radius: 24px;
+      padding: 2.5rem;
+      max-width: 480px; width: 100%;
+      position: relative;
+      transform: scale(0.88) translateY(20px);
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+    }
+    .modal-overlay.open .modal-box { transform: scale(1) translateY(0); }
+    .modal-close {
+      position: absolute; top: 1rem; right: 1.2rem;
+      background: none; border: none; color: var(--muted);
+      font-size: 1.6rem; cursor: pointer; line-height: 1;
+      transition: color 0.2s;
+    }
+    .modal-close:hover { color: var(--gold); }
+    .modal-emoji { font-size: 4rem; margin-bottom: 1rem; display: block; }
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; font-weight: 900; color: var(--white);
+      margin-bottom: 0.5rem;
+    }
+    .modal-tag {
+      display: inline-block; margin-bottom: 1rem;
+      padding: 0.3rem 0.9rem; border-radius: 999px;
+      background: rgba(232,168,62,0.12);
+      color: var(--gold); font-size: 0.8rem; font-weight: 700;
+    }
+    .modal-desc { color: var(--muted); font-size: 1rem; line-height: 1.75; margin-bottom: 1.5rem; }
+    .modal-details {
+      border-top: 1px solid rgba(232,168,62,0.15);
+      padding-top: 1.2rem;
+      display: flex; gap: 1.2rem; flex-wrap: wrap;
+    }
+    .modal-detail { display: flex; align-items: center; gap: 0.4rem; color: var(--cream); font-size: 0.9rem; }
+    .modal-detail span { color: var(--muted); }
+    .modal-order-btn {
+      display: block; width: 100%; margin-top: 1.5rem;
+      padding: 0.9rem; border-radius: 999px;
+      background: var(--gold); color: #0e0b07;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800; font-size: 1rem;
+      text-align: center; text-decoration: none;
+      border: none; cursor: pointer;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .modal-order-btn:hover { box-shadow: 0 0 30px rgba(232,168,62,0.5); transform: translateY(-2px); }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Daal <span>Roti</span></div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <span class="float-emoji fe1">🍛</span>
+    <span class="float-emoji fe2">🫓</span>
+    <span class="float-emoji fe3">🍲</span>
+    <span class="float-emoji fe4">🌶️</span>
+    <span class="float-emoji fe5">🥘</span>
+
+    <p class="hero-eyebrow">✦ Asli Ghar Ka Khana ✦</p>
+    <h1 class="hero-title">Daal<em>Roti</em></h1>
+    <p class="hero-sub">Real desi flavours, cooked with love. From soulful Daal Chawal to fiery Rabbit Karahi — every bite feels like home.</p>
+    <div class="hero-cta">
+      <a href="#menu" class="btn btn-primary">See Our Menu</a>
+      <a href="#contact" class="btn btn-outline">Order Now</a>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-inner">
+      <div class="about-text reveal">
+        <p class="section-label">Our Story</p>
+        <h2 class="section-title">Food that <em>warms</em> the soul</h2>
+        <p>At <strong>Daal Roti</strong>, we believe that the best food comes straight from the heart. No shortcuts, no compromises — just pure, wholesome Pakistani cooking made the way your nani used to make it.</p>
+        <p>From slow-cooked lentils to crispy parathas, every dish is packed with <strong>bold spices</strong> and <strong>honest ingredients</strong> that tell a story of tradition and love.</p>
+      </div>
+      <div class="about-stats reveal">
+        <div class="stat-card">
+          <div class="stat-num">100%</div>
+          <div class="stat-label">Fresh Ingredients</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">🔥</div>
+          <div class="stat-label">Cooked Daily</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">Desi</div>
+          <div class="stat-label">Authentic Recipes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">❤️</div>
+          <div class="stat-label">Made With Love</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section id="menu" style="padding: 6rem 2rem;">
+    <div style="max-width:1100px; margin:0 auto;">
+      <div class="menu-header reveal">
+        <p class="section-label">What We Serve</p>
+        <h2 class="section-title">Our <em>Favourites</em></h2>
+      </div>
+      <div class="menu-grid">
+        <div class="menu-card reveal">
+          <span class="card-emoji">🐇</span>
+          <div class="card-name">Rabbit Karahi</div>
+          <div class="card-desc">Tender rabbit slow-cooked in our signature karahi masala with tomatoes, green chillies, and fresh coriander. A rare treat!</div>
+          <span class="card-tag">⭐ Signature Dish</span>
+        </div>
+        <div class="menu-card reveal">
+          <span class="card-emoji">🍛</span>
+          <div class="card-name">Daal Chawal</div>
+          <div class="card-desc">Perfectly spiced yellow lentils simmered low and slow, served over fluffy white rice. The ultimate comfort bowl.</div>
+          <span class="card-tag">🏠 House Special</span>
+        </div>
+        <div class="menu-card reveal">
+          <span class="card-emoji">🍚</span>
+          <div class="card-name">Biryani</div>
+          <div class="card-desc">Fragrant basmati rice layered with juicy meat, whole spices, and golden onions. Every spoonful is a celebration.</div>
+          <span class="card-tag">🌶️ Fan Favourite</span>
+        </div>
+        <div class="menu-card reveal">
+          <span class="card-emoji">🫓</span>
+          <div class="card-name">Aloo ka Paratha</div>
+          <div class="card-desc">Flaky, golden wheat flatbread stuffed with spiced mashed potato. Best enjoyed with a dollop of butter and a cup of chai.</div>
+          <span class="card-tag">🥞 Breakfast Favourite</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="contact-inner reveal">
+      <p class="section-label">Get In Touch</p>
+      <h2 class="section-title">Ready to <em>Order?</em></h2>
+      <p>Craving something desi and delicious? Reach out to us and we'll make sure your order is packed with love and flavour. 🌶️</p>
+      <a href="tel:+923372071861" class="btn btn-primary">📞 Call to Order</a>
+      <div class="contact-cards">
+        <div class="contact-card">
+          <div class="icon">📍</div>
+          <div class="label">Location</div>
+          <div class="value">Karachi, Pakistan</div>
+        </div>
+        <div class="contact-card">
+          <div class="icon">🕐</div>
+          <div class="label">Open Hours</div>
+          <div class="value">12pm – 11pm Daily</div>
+        </div>
+        <div class="contact-card">
+          <div class="icon">📱</div>
+          <div class="label">WhatsApp</div>
+          <div class="value">0337 2071861</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2026 <span>Daal Roti</span> — Asli Ghar Ka Khana 🍛 Made with ❤️ in Karachi</p>
+  </footer>
+
+  <script>
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 100);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    reveals.forEach(el => observer.observe(el));
+
+    // Menu card modal
+    const menuData = {
+      'Rabbit Karahi': {
+        emoji: '🐇',
+        tag: '⭐ Signature Dish',
+        desc: 'Tender rabbit slow-cooked in our signature karahi masala with tomatoes, green chillies, and fresh coriander. A rare treat you won\'t find everywhere!',
+        details: [
+          { icon: '🔥', label: 'Spice Level', value: 'Medium-Hot' },
+          { icon: '⏱️', label: 'Prep Time', value: '45 mins' },
+          { icon: '👥', label: 'Serves', value: '2–3 people' },
+        ]
+      },
+      'Daal Chawal': {
+        emoji: '🍛',
+        tag: '🏠 House Special',
+        desc: 'Perfectly spiced yellow lentils simmered low and slow, served over fluffy white rice. The ultimate comfort bowl — simple, wholesome, and deeply satisfying.',
+        details: [
+          { icon: '🌶️', label: 'Spice Level', value: 'Mild' },
+          { icon: '⏱️', label: 'Prep Time', value: '30 mins' },
+          { icon: '👥', label: 'Serves', value: '1–2 people' },
+        ]
+      },
+      'Biryani': {
+        emoji: '🍚',
+        tag: '🌶️ Fan Favourite',
+        desc: 'Fragrant basmati rice layered with juicy meat, whole spices, and golden onions. Slow-cooked on dum for maximum flavour. Every spoonful is a celebration.',
+        details: [
+          { icon: '🔥', label: 'Spice Level', value: 'Medium' },
+          { icon: '⏱️', label: 'Prep Time', value: '60 mins' },
+          { icon: '👥', label: 'Serves', value: '2–3 people' },
+        ]
+      },
+      'Aloo ka Paratha': {
+        emoji: '🫓',
+        tag: '🥞 Breakfast Favourite',
+        desc: 'Flaky, golden wheat flatbread stuffed with spiced mashed potato. Best enjoyed with a dollop of butter, fresh yoghurt, and a hot cup of chai.',
+        details: [
+          { icon: '🌶️', label: 'Spice Level', value: 'Mild' },
+          { icon: '⏱️', label: 'Prep Time', value: '20 mins' },
+          { icon: '👥', label: 'Serves', value: '1 person' },
+        ]
+      }
+    };
+
+    const modal = document.getElementById('menuModal');
+    const modalClose = document.getElementById('modalClose');
+
+    document.querySelectorAll('.menu-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const name = card.querySelector('.card-name').textContent;
+        const data = menuData[name];
+        if (!data) return;
+        document.getElementById('modalEmoji').textContent = data.emoji;
+        document.getElementById('modalTitle').textContent = name;
+        document.getElementById('modalTag').textContent = data.tag;
+        document.getElementById('modalDesc').textContent = data.desc;
+        document.getElementById('modalDetails').innerHTML = data.details
+          .map(d => `<div class="modal-detail">${d.icon} <span>${d.label}:</span> ${d.value}</div>`)
+          .join('');
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      });
+    });
+
+    function closeModal() {
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    modalClose.addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  </script>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="menuModal">
+    <div class="modal-box">
+      <button class="modal-close" id="modalClose">✕</button>
+      <span class="modal-emoji" id="modalEmoji"></span>
+      <div class="modal-title" id="modalTitle"></div>
+      <span class="modal-tag" id="modalTag"></span>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-details" id="modalDetails"></div>
+      <a href="tel:+923372071861" class="modal-order-btn">📞 Order This Now</a>
+    </div>
+  </div>
+
+</body>
+</html>
